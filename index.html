@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eclipia Games - Retro Arcade Hub</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root{--bg:#07070d;--cab:#11111e;--cyan:#00f3ff;--pink:#ff007f;--yel:#ffe600;--grn:#39ff14;--org:#ff7b00}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg) radial-gradient(circle at 50% 0,#1c1438 0,transparent 65%);color:#f0f0f5;font-family:'VT323',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+    .marquee{width:100%;max-width:1050px;background:#0d0d18;border:4px solid var(--cyan);border-radius:14px;padding:22px 16px;text-align:center;margin-bottom:28px;box-shadow:0 0 18px rgba(0,243,255,.45)}
+    .marquee h1{font-family:'Press Start 2P',monospace;font-size:clamp(1.3rem,3.5vw,2.2rem);color:var(--yel);text-shadow:3px 3px 0 var(--pink),0 0 15px rgba(255,230,0,.8);margin-bottom:10px}
+    .marquee p{font-size:1.4rem;color:var(--cyan);letter-spacing:1.5px}
+    #menu-screen{width:100%;max-width:1050px}
+    .game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    @media(max-width:850px){.game-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:550px){.game-grid{grid-template-columns:1fr}}
+    .game-card{background:var(--cab);border:3px solid #2e2e4d;border-radius:12px;overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(0,0,0,.75)}
+    .game-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--pink);box-shadow:0 0 20px rgba(255,0,127,.6)}
+    .thumb-wrap{width:100%;aspect-ratio:4/3;background:#000;overflow:hidden;border-bottom:3px solid #2e2e4d}
+    .game-card:hover .thumb-wrap{border-bottom-color:var(--pink)}
+    .thumb-wrap img,.goofbox-thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+    .card-info{padding:14px 12px;text-align:center;flex-grow:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+    .game-title{font-family:'Press Start 2P',monospace;font-size:.78rem;line-height:1.45;color:#fff}
+    .insert-coin{font-size:1.15rem;color:var(--grn);animation:blink 1.4s infinite}
+    .goofbox-card{margin-top:28px;background:var(--cab);border:4px solid var(--org);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;align-items:center;box-shadow:0 0 20px rgba(255,123,0,.45);transition:.18s}
+    .goofbox-card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 0 28px rgba(255,123,0,.8)}
+    .goofbox-thumb{width:260px;flex-shrink:0;aspect-ratio:4/3;background:#000;border-right:4px solid var(--org)}
+    .goofbox-info{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+    .goofbox-title{font-family:'Press Start 2P',monospace;font-size:clamp(.85rem,2vw,1.15rem);line-height:1.55;color:var(--org);text-shadow:2px 2px 0 #000}
+    .goofbox-sub{font-size:1.35rem;color:var(--yel);animation:blink 1.4s infinite}
+    @media(max-width:680px){.goofbox-card{flex-direction:column}.goofbox-thumb{width:100%;border-right:none;border-bottom:4px solid var(--org)}.goofbox-info{text-align:center}}
+    @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.35}}
+    #player-screen{display:none;width:100%;max-width:1050px;flex-direction:column;align-items:center}
+    .cabinet-bezel{width:100%;background:#141424;border:4px solid var(--pink);border-radius:14px;padding:16px;box-shadow:0 0 25px rgba(255,0,127,.5)}
+    .control-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px dashed #333355}
+    .now-playing{font-family:'Press Start 2P',monospace;font-size:.85rem;color:var(--yel)}
+    .btn-group{display:flex;gap:10px}
+    .arcade-btn{font-family:'Press Start 2P',monospace;font-size:.72rem;padding:10px 14px;border:none;border-radius:6px;cursor:pointer;text-transform:uppercase}
+    .btn-back{background:var(--pink);color:#fff;box-shadow:0 4px 0 #99004d}
+    .btn-full{background:var(--cyan);color:#050510;box-shadow:0 4px 0 #008b94}
+    .screen-frame{width:100%;height:72vh;min-height:480px;max-height:760px;background:#000;border:4px solid #05050a;border-radius:8px;overflow:hidden}
+    iframe{width:100%;height:100%;border:none;display:block}
+    footer{margin-top:32px;font-size:1.15rem;color:#777799;text-align:center}
+  </style>
+</head>
+<body>
+  <header class="marquee">
+    <h1>ECLIPIA ARCADE</h1>
+    <p>6-IN-1 MULTICART + TOON TV &bull; SELECT TO PLAY</p>
+  </header>
+
+  <main id="menu-screen">
+    <div class="game-grid">
+      <div class="game-card" onclick="playGame('juegos/SKIBIDI TOILET APOCALYPSE! (Offline) (1).html','SKIBIDI TOILET APOCALYPSE!',false)">
+        <div class="thumb-wrap"><img src="pics/skibidi.png" alt="Skibidi"></div>
+        <div class="card-info"><div class="game-title">SKIBIDI TOILET APOCALYPSE!</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+      <div class="game-card" onclick="playGame('juegos/Goober-Man OFFLINE! (1).html','GOOBER-MAN',false)">
+        <div class="thumb-wrap"><img src="pics/gooberman.png" alt="Goober-Man"></div>
+        <div class="card-info"><div class="game-title">GOOBER-MAN</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+      <div class="game-card" onclick="playGame('juegos/Salty.s.Star.Catch (Offline) (1).html','SALTY\'S STAR CATCH',false)">
+        <div class="thumb-wrap"><img src="pics/salty.png" alt="Salty"></div>
+        <div class="card-info"><div class="game-title">SALTY'S STAR CATCH</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+      <div class="game-card" onclick="playGame('juegos/CatBait! OFFLINE (2).html','CATBAIT!',false)">
+        <div class="thumb-wrap"><img src="pics/catbait.jpeg" alt="CatBait"></div>
+        <div class="card-info"><div class="game-title">CATBAIT!</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+      <div class="game-card" onclick="playGame('juegos/Raise Your Elepuck!.html','RAISE YOUR ELEPUCK!',false)">
+        <div class="thumb-wrap"><img src="pics/elepuck.png" alt="Elepuck"></div>
+        <div class="card-info"><div class="game-title">RAISE YOUR ELEPUCK!</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+      <div class="game-card" onclick="playGame('juegos/Paint 4 Life.html','PAINT 4 LIFE',false)">
+        <div class="thumb-wrap"><img src="pics/paint.png" alt="Paint 4 Life"></div>
+        <div class="card-info"><div class="game-title">PAINT 4 LIFE</div><div class="insert-coin">&#9654; PRESS START</div></div>
+      </div>
+    </div>
+
+    <div class="goofbox-card" onclick="playGame('https://mike6373.github.io/goofboxtv/', 'GOOFBOX TV', true)">
+      <div class="goofbox-thumb"><img src="pics/goofbox.png" alt="GoofBox TV"></div>
+      <div class="goofbox-info">
+        <div class="goofbox-title">Watch 200+ classics cartoons on GoofBox NOW!!</div>
+        <div class="goofbox-sub">&#128250; TUNE IN &bull; LOONEY TUNES, POPEYE, NOVELTOONS &amp; MORE</div>
+      </div>
+    </div>
+  </main>
+
+  <section id="player-screen">
+    <div class="cabinet-bezel" id="bezel-box">
+      <div class="control-bar">
+        <span class="now-playing" id="active-title">NOW PLAYING</span>
+        <div class="btn-group">
+          <button class="arcade-btn btn-full" onclick="goFull()">Fullscreen</button>
+          <button class="arcade-btn btn-back" onclick="goBack()">&#9664; Back to Menu</button>
+        </div>
+      </div>
+      <div class="screen-frame">
+        <iframe id="game-frame" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer>POWERED BY ECLIPIA GAMES &bull; FREEPLAY MODE ENABLED</footer>
+
+  <script>
+    function playGame(file, title, isGoofbox) {
+      document.getElementById('active-title').textContent = (isGoofbox ? 'WATCHING: ' : 'PLAYING: ') + title;
+      document.getElementById('bezel-box').style.borderColor = isGoofbox ? '#ff7b00' : '#ff007f';
+      document.getElementById('game-frame').src = file;
+      document.getElementById('menu-screen').style.display = 'none';
+      document.getElementById('player-screen').style.display = 'flex';
+      window.scrollTo(0, 0);
+    }
+    function goBack() {
+      document.getElementById('game-frame').src = '';
+      document.getElementById('player-screen').style.display = 'none';
+      document.getElementById('menu-screen').style.display = 'block';
+    }
+    function goFull() {
+      var f = document.getElementById('game-frame');
+      if (f.requestFullscreen) { f.requestFullscreen(); }
+    }
+  </script>
+</body>
+</html>
